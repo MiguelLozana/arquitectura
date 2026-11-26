@@ -36,6 +36,9 @@ typedef struct {
  * TO BE REPLACED BY YOUR ALGORITHM
  * 		
  * *********************************************/
+
+ 
+
 void filter (filter_args_t args) {
 	/************************************************
 	 * FIXME: Algorithm.
@@ -50,6 +53,45 @@ void filter (filter_args_t args) {
 	}
 
 }
+data_t limitar(data_t valor) {
+	if (valor < 0) {
+		valor = 0;
+	} else if (valor > 255) {
+		valor = 255;
+	}
+	return valor;
+}
+void filter (filter_args_t args) {
+	// Sumamos los valores de cada componente de color en la imagen fuente
+    double sumR = 0, sumG = 0, sumB = 0;
+    for (uint i = 0; i < args.pixelCount; i++) {
+        sumR += args.pRsrc[i];
+        sumG += args.pGsrc[i];
+        sumB += args.pBsrc[i];
+    }
+    // Calculamos las medias de los colores
+		data_t mediaR = sumR / args.pixelCount;
+		data_t mediaG = sumG / args.pixelCount;
+		data_t mediaB = sumB / args.pixelCount;
+		// Calculasmos los factores de corrección para cada componente de color
+		data_t factorR = 1.0f;
+		data_t factorB = 1.0f;	// El factor del Verde es 1 (green)
+
+		// Evitamos la división por cero 
+		if (mediaR > 0) {
+			factorR = mediaG / mediaR;
+    	}
+		if (mediaB > 0){
+			factorB = mediaG / mediaB;
+		}
+    // 3. Escribir la imagen destino
+    for (uint i = 0; i < args.pixelCount; i++) {
+        args.pRdst[i] = limitar(args.pRsrc[i] * factorR);
+        args.pGdst[i] = args.pGsrc[i];
+        args.pBdst[i] = limitar(args.pBsrc[i] * factorB);
+    }
+}
+
 
 int main() {
 	// Open file and object initialization
@@ -60,10 +102,12 @@ int main() {
 
 
 	/***************************************************
-	 * TODO: Variables initialization.
+	 *  Variables initialization.
 	 *   - Prepare variables for the algorithm
 	 *   - This is not included in the benchmark time
 	 */
+    struct timespec tStart, tEnd;
+    double dElapsedTimeS;
 
 	srcImage.display(); // Displays the source image
 	uint width = srcImage.width();// Getting information from the source image
@@ -85,6 +129,7 @@ int main() {
 	}
 
 	// Pointers to the componet arrays of the source image
+	// Guarda las valores en el struct (clase)
 	filter_args.pRsrc = srcImage.data(); // pRcomp points to the R component array
 	filter_args.pGsrc = filter_args.pRsrc + filter_args.pixelCount; // pGcomp points to the G component array
 	filter_args.pBsrc = filter_args.pGsrc + filter_args.pixelCount; // pBcomp points to B component array
@@ -96,11 +141,12 @@ int main() {
 
 
 	/***********************************************
-	 * TODO: Algorithm start.
+	 *  Algorithm start.
 	 *   - Measure initial time
 	 */
 
-
+  
+    clock_gettime(CLOCK_REALTIME, &tStart);
 	/************************************************
 	 * Algorithm.
 	 */
@@ -108,12 +154,17 @@ int main() {
 
 
 	/***********************************************
-	 * TODO: End of the algorithm.
+	 *  End of the algorithm.
 	 *   - Measure the end time
 	 *   - Calculate the elapsed time
 	 */
+	clock_gettime(CLOCK_REALTIME, &tEnd);
 
-		
+	dElapsedTimeS = (tEnd.tv_sec - tStart.tv_sec);
+    dElapsedTimeS += (tEnd.tv_nsec - tStart.tv_nsec) / 1e+9;
+    printf("Tiempo total: %f s ", dElapsedTimeS);
+
+	 
 	// Create a new image object with the calculated pixels
 	// In case of normal color images use nComp=3,
 	// In case of B/W images use nComp=1.
