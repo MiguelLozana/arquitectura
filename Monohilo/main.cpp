@@ -11,9 +11,8 @@
 using namespace cimg_library;
 
 // Data type for image components
-// FIXME: Change this type according to your group assignment
+// Change this type according to your group assignment
 typedef float data_t;
-
 const char* SOURCE_IMG      = "bailarina.bmp";
 const char* DESTINATION_IMG = "bailarina2.bmp";
 
