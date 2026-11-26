@@ -37,22 +37,7 @@ typedef struct {
  * 		
  * *********************************************/
 
- 
 
-void filter (filter_args_t args) {
-	/************************************************
-	 * FIXME: Algorithm.
-	 * In this example, the algorithm is a components swap
-	 *
-	 * TO BE REPLACED BY YOUR ALGORITHM
-	 */
-    for (uint i = 0; i < args.pixelCount; i++) {
-		*(args.pRdst + i) = *(args.pGsrc + i);  // This is equals to pRdest[i] = pGsrc[i]
-		*(args.pGdst + i) = *(args.pBsrc + i);
-		*(args.pBdst + i) = *(args.pRsrc + i);
-	}
-
-}
 data_t limitar(data_t valor) {
 	if (valor < 0) {
 		valor = 0;
