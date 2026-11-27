@@ -175,7 +175,10 @@ int main() {
 	/************************************************
 	 * Algorithm.
 	 */
-	filter(filter_args);
+    for (uint i = 0; i < filter_args.100; i++) {
+        filter(filter_args);
+    }
+	
 
 
 	/***********************************************
